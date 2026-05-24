@@ -1,0 +1,30 @@
+# Eya site — isolated from other VPS sites
+# Default host port 8093 (change EYA_HOST_PORT in .env if taken)
+
+services:
+  eya-site:
+    container_name: eya-london-adventure
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${EYA_HOST_PORT:-8093}:80"
+    networks:
+      - eya-internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  eya-internal:
+    name: eya-london-net
+    driver: bridge
